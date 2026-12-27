@@ -25,7 +25,7 @@
     "opt_reason": "Problem-Grund-Sensor",
     "opt_reason_hint": "Wähle sensor.ha_buddy_problem_reason",
     "opt_card_tint": "Kachelhintergrund nach Status färben",
-    "opt_card_tint_hint": "Färbt die Kachel beim Zuhören grün und bei Problemen rot"
+    "opt_card_tint_hint": "Färbt die Kachel beim Zuhören grün und bei Problemen rot",
     "opt_temp": "Temperatursensor (optional)",
     "opt_temp_hint": "Wähle einen Innen- oder Außentemperatursensor",
   }
