@@ -10,7 +10,7 @@
     "no_issues": "All systems normal",
     "tap_hint": "Tap for details"
   },
-  "app": {
+  "mega": {
     "name": "HA-Buddy",
     "summary": "An expressive animated companion face for Voice Assist and system health status.",
     "tile_name": "HA-Buddy Face",
