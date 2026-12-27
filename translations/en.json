@@ -1,4 +1,4 @@
-﻿{
+{
   "_meta": { "name": "English" },
   "screen": {
     "idle": "Ready",
@@ -10,7 +10,7 @@
     "no_issues": "All systems normal",
     "tap_hint": "Tap for details"
   },
-  "mega": {
+  "app": {
     "name": "HA-Buddy",
     "summary": "An expressive animated companion face for Voice Assist and system health status.",
     "tile_name": "HA-Buddy Face",
