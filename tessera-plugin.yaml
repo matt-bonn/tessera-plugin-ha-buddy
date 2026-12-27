@@ -35,7 +35,4 @@ savers:
     memory: 900
     when: always
     example: saver_example
-    options:
-      - { id: assist, kind: entity, domains: [sensor], label: opt_assist }
-      - { id: problem, kind: entity, domains: [binary_sensor], label: opt_problem }
-      - { id: reason, kind: entity, domains: [sensor], label: opt_reason }
+
