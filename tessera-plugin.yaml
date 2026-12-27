@@ -31,7 +31,7 @@ savers:
   - id: standby_face
     name: saver_name
     icon: robot-happy
-    step: entity
+    step: clock
     domains: [sensor, binary_sensor]
     memory: 1100
     when: always
