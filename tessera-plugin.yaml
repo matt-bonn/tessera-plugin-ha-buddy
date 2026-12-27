@@ -35,17 +35,4 @@ savers:
     memory: 1100
     when: always
     example: saver_example
-    data:
-      - id: temp
-        domain: sensor
-        label: opt_temp
-        hint: opt_temp_hint
-      - id: assist
-        domain: sensor
-        label: opt_assist
-        hint: opt_assist_hint
-      - id: problem
-        domain: binary_sensor
-        label: opt_problem
-        hint: opt_problem_hint
 
