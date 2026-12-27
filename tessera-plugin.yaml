@@ -1,6 +1,6 @@
 ﻿id: ha_buddy
 version: 1.0.0
-api: "0.26"
+api: "0.33"
 icon: robot-happy
 maintainer: matt-bonn
 license: MIT
