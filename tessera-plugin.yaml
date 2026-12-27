@@ -30,9 +30,8 @@ cards:
 savers:
   - id: standby_face
     name: saver_name
-    icon: robot-happy
-    step: clock
-    domains: [sensor, binary_sensor]
+    icon: robot
+    step: own
     memory: 1100
     when: always
     example: saver_example
@@ -49,3 +48,4 @@ savers:
         domain: binary_sensor
         label: opt_problem
         hint: opt_problem_hint
+
