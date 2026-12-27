@@ -1,7 +1,8 @@
-﻿#include "ha_buddy.h"
+#include "ha_buddy.h"
 #include <algorithm>
 #include <cstring>
 #include <string>
+#include <string_view>
 
 namespace esphome::ha_buddy {
 
@@ -53,7 +54,8 @@ struct FaceParts {
       lv_obj_set_pos(status_lbl, 0, h - ui::line_height(Font::BODY));
     }
   }
-  void paint(const std::string &assist, bool problem, bool blinking, bool petted,
+
+  void paint(std::string_view assist, bool problem, bool blinking, bool petted,
              uint32_t epoch, lv_color_t bg_cutout) {
     Tone tone = problem ? Tone::ALERT : (assist == "listening") ? Tone::GOOD : (assist == "thinking") ? Tone::BUSY : Tone::ACCENT;
     for (lv_obj_t *obj : {eye_l, eye_r, lid_l, lid_r, brow_l, brow_r, mouth}) ui::set_fill(obj, tone, theme::ACCENT);
@@ -62,47 +64,40 @@ struct FaceParts {
     const int r = (assist == "listening" && !problem) ? eye_r_big : eye_r_norm;
     const int lid_w = eye_r_norm * 2 + ui::px(4);
     const int lid_h = std::max(2, ui::px(3));
+    const bool closed = blinking || (petted && !problem);
 
-    if (blinking || (petted && !problem)) {
-      for (lv_obj_t *obj : {eye_l, eye_r, pupil_l, pupil_r}) lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
-      lv_obj_clear_flag(lid_l, LV_OBJ_FLAG_HIDDEN);
-      lv_obj_clear_flag(lid_r, LV_OBJ_FLAG_HIDDEN);
+    for (lv_obj_t *obj : {eye_l, eye_r, pupil_l, pupil_r}) lv_obj_set_hidden(obj, closed);
+    lv_obj_set_hidden(lid_l, !closed);
+    lv_obj_set_hidden(lid_r, !closed);
+
+    if (closed) {
       lv_obj_set_size(lid_l, lid_w, lid_h);
       lv_obj_set_size(lid_r, lid_w, lid_h);
       lv_obj_set_pos(lid_l, cx - eye_dx - lid_w / 2, eye_y - lid_h / 2);
       lv_obj_set_pos(lid_r, cx + eye_dx - lid_w / 2, eye_y - lid_h / 2);
     } else {
-      lv_obj_add_flag(lid_l, LV_OBJ_FLAG_HIDDEN);
-      lv_obj_add_flag(lid_r, LV_OBJ_FLAG_HIDDEN);
-      lv_obj_clear_flag(eye_l, LV_OBJ_FLAG_HIDDEN);
-      lv_obj_clear_flag(eye_r, LV_OBJ_FLAG_HIDDEN);
       lv_obj_set_size(eye_l, r * 2, r * 2);
       lv_obj_set_size(eye_r, r * 2, r * 2);
       lv_obj_set_pos(eye_l, cx - eye_dx - r, eye_y - r);
       lv_obj_set_pos(eye_r, cx + eye_dx - r, eye_y - r);
 
       const int pr = std::max(2, r * 30 / 100);
-      lv_obj_clear_flag(pupil_l, LV_OBJ_FLAG_HIDDEN);
-      lv_obj_clear_flag(pupil_r, LV_OBJ_FLAG_HIDDEN);
       lv_obj_set_size(pupil_l, pr * 2, pr * 2);
       lv_obj_set_size(pupil_r, pr * 2, pr * 2);
       lv_obj_set_pos(pupil_l, cx - eye_dx - r / 2, eye_y - r / 2);
       lv_obj_set_pos(pupil_r, cx + eye_dx - r / 2, eye_y - r / 2);
     }
-
     const int brow_w = eye_r_norm * 2, brow_h = std::max(2, ui::px(3)), brow_y = eye_y - eye_r_big - ui::px(6);
-    if (problem || assist == "thinking") {
-      lv_obj_clear_flag(brow_l, LV_OBJ_FLAG_HIDDEN);
-      lv_obj_clear_flag(brow_r, LV_OBJ_FLAG_HIDDEN);
+    const bool show_brows = problem || assist == "thinking";
+    lv_obj_set_hidden(brow_l, !show_brows);
+    lv_obj_set_hidden(brow_r, !show_brows);
+    if (show_brows) {
       lv_obj_set_size(brow_l, brow_w, brow_h);
       lv_obj_set_size(brow_r, brow_w, brow_h);
       lv_obj_set_pos(brow_l, cx - eye_dx - brow_w / 2, brow_y + (problem ? 0 : ui::px(2)));
       lv_obj_set_pos(brow_r, cx + eye_dx - brow_w / 2, brow_y + (problem ? 0 : -ui::px(3)));
       ui::rotate(brow_l, problem ? -18 : 0);
       ui::rotate(brow_r, problem ? 18 : -12);
-    } else {
-      lv_obj_add_flag(brow_l, LV_OBJ_FLAG_HIDDEN);
-      lv_obj_add_flag(brow_r, LV_OBJ_FLAG_HIDDEN);
     }
 
     const int stroke = std::max(2, ui::px(3));
@@ -111,7 +106,7 @@ struct FaceParts {
       lv_obj_set_style_radius(mouth, LV_RADIUS_CIRCLE, 0);
       lv_obj_set_size(mouth, mw, mh);
       lv_obj_set_pos(mouth, cx - mw / 2, mouth_y);
-      lv_obj_clear_flag(mouth_inner, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_set_hidden(mouth_inner, false);
       lv_obj_set_style_radius(mouth_inner, LV_RADIUS_CIRCLE, 0);
       lv_obj_set_size(mouth_inner, mw - stroke * 2, mh);
       lv_obj_set_pos(mouth_inner, cx - (mw - stroke * 2) / 2, mouth_y + stroke);
@@ -120,17 +115,17 @@ struct FaceParts {
       lv_obj_set_style_radius(mouth, LV_RADIUS_CIRCLE, 0);
       lv_obj_set_size(mouth, mr * 2, mr * 2);
       lv_obj_set_pos(mouth, cx - mr, mouth_y - mr / 2);
-      lv_obj_clear_flag(mouth_inner, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_set_hidden(mouth_inner, false);
       lv_obj_set_style_radius(mouth_inner, LV_RADIUS_CIRCLE, 0);
       lv_obj_set_size(mouth_inner, (mr - stroke) * 2, (mr - stroke) * 2);
       lv_obj_set_pos(mouth_inner, cx - (mr - stroke), mouth_y - mr / 2 + stroke);
     } else if (assist == "thinking") {
-      lv_obj_add_flag(mouth_inner, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_set_hidden(mouth_inner, true);
       lv_obj_set_style_radius(mouth, stroke, 0);
       lv_obj_set_size(mouth, mouth_w * 75 / 100, stroke + 1);
       lv_obj_set_pos(mouth, cx - (mouth_w * 75 / 100) / 2, mouth_y);
     } else if (assist == "speaking") {
-      lv_obj_add_flag(mouth_inner, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_set_hidden(mouth_inner, true);
       if (epoch % 2 == 0) {
         const int mr = std::max(ui::px(7), mouth_w * 40 / 100);
         lv_obj_set_style_radius(mouth, LV_RADIUS_CIRCLE, 0);
@@ -146,13 +141,14 @@ struct FaceParts {
       lv_obj_set_style_radius(mouth, LV_RADIUS_CIRCLE, 0);
       lv_obj_set_size(mouth, mw, mh);
       lv_obj_set_pos(mouth, cx - mw / 2, mouth_y - mh / 3);
-      lv_obj_clear_flag(mouth_inner, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_set_hidden(mouth_inner, false);
       lv_obj_set_style_radius(mouth_inner, LV_RADIUS_CIRCLE, 0);
       lv_obj_set_size(mouth_inner, mw - stroke * 2, mh);
       lv_obj_set_pos(mouth_inner, cx - (mw - stroke * 2) / 2, mouth_y - mh / 3 - stroke);
     }
   }
 };
+
 class BuddyDetailsCard : public tessera::Card {
  public:
   explicit BuddyDetailsCard(const tessera::Plugin *plugin) : plugin_(plugin) {}
@@ -178,24 +174,23 @@ class BuddyDetailsCard : public tessera::Card {
   const tessera::Plugin *plugin_;
   lv_obj_t *title_{}, *body_{};
 };
-
 class BuddyTile : public tessera::Tile {
  public:
   explicit BuddyTile(const tessera::Plugin *plugin) : plugin_(plugin) {}
   void create(const tessera::TileContext &c) override {
     tile_idx_ = c.tile;
     card_tint_ = c.options["card_tint"] | true;
-    assist_ = roomy::text("idle");
-    reason_ = roomy::text("");
+    assist_ = roomy::text(std::string_view("idle"));
+    reason_ = roomy::text(std::string_view(""));
     face_.build(c.parent, c.width, c.height, c.rows > 1 || c.full);
   }
   void on_state(JsonObjectConst data) override {
     JsonObjectConst entities = data["entities"];
     if (!entities.isNull()) {
-      assist_ = roomy::text(entities["assist"]["state"] | "idle");
+      assist_ = roomy::text(std::string_view(entities["assist"]["state"] | "idle"));
       const char *p = entities["problem"]["state"] | "off";
       problem_ = !strcmp(p, "on") || !strcmp(p, "problem") || !strcmp(p, "true");
-      reason_ = roomy::text(entities["reason"]["state"] | "");
+      reason_ = roomy::text(std::string_view(entities["reason"]["state"] | ""));
     }
     repaint(last_epoch_);
   }
@@ -212,12 +207,12 @@ class BuddyTile : public tessera::Tile {
   void on_theme() override { repaint(last_epoch_); }
  private:
   void repaint(uint32_t epoch) {
-    const std::string assist_str = roomy::plain(assist_);
+    const std::string_view assist_sv = roomy::plain(assist_);
     const bool petted = pet_ticks_ > 0;
-    ui::set_card_color(!card_tint_ ? CardColor::NONE : problem_ ? CardColor::RED : (assist_str == "listening") ? CardColor::GREEN : CardColor::NONE);
-    face_.paint(assist_str, problem_, blink_, petted, epoch, ui::card_color());
+    ui::set_card_color(!card_tint_ ? CardColor::NONE : problem_ ? CardColor::RED : (assist_sv == "listening") ? CardColor::GREEN : CardColor::NONE);
+    face_.paint(assist_sv, problem_, blink_, petted, epoch, ui::card_color());
     if (face_.status_lbl) {
-      const char *key = problem_ ? "problem" : petted ? "petted" : (assist_str == "listening") ? "listening" : (assist_str == "thinking") ? "thinking" : (assist_str == "speaking") ? "speaking" : "idle";
+      const char *key = problem_ ? "problem" : petted ? "petted" : (assist_sv == "listening") ? "listening" : (assist_sv == "thinking") ? "thinking" : (assist_sv == "speaking") ? "speaking" : "idle";
       ui::set_text(face_.status_lbl, plugin_->text(key));
       ui::set_color(face_.status_lbl, problem_ ? theme::INK : theme::MUTED);
     }
@@ -233,11 +228,11 @@ class BuddyTile : public tessera::Tile {
 class BuddySaver : public tessera::Saver {
  public:
   explicit BuddySaver(const tessera::Plugin *plugin) : plugin_(plugin) {}
-  void show(const tessera::SaverContext &c) override { assist_ = roomy::text("idle"); face_.build(c.parent, c.width, c.height, true); }
+  void show(const tessera::SaverContext &c) override { assist_ = roomy::text(std::string_view("idle")); face_.build(c.parent, c.width, c.height, true); }
   void on_state(JsonObjectConst data) override {
     JsonObjectConst entities = data["entities"];
     if (!entities.isNull()) {
-      assist_ = roomy::text(entities["assist"]["state"] | "idle");
+      assist_ = roomy::text(std::string_view(entities["assist"]["state"] | "idle"));
       const char *p = entities["problem"]["state"] | "off";
       problem_ = !strcmp(p, "on") || !strcmp(p, "problem") || !strcmp(p, "true");
     }
@@ -246,10 +241,10 @@ class BuddySaver : public tessera::Saver {
   void on_tick(uint32_t epoch) override { last_epoch_ = epoch; blink_ = (epoch % 4 == 0); repaint(epoch); }
  private:
   void repaint(uint32_t epoch) {
-    const std::string assist_str = roomy::plain(assist_);
-    face_.paint(assist_str, problem_, blink_, false, epoch, ui::color(theme::CARD));
+    const std::string_view assist_sv = roomy::plain(assist_);
+    face_.paint(assist_sv, problem_, blink_, false, epoch, ui::color(theme::CARD));
     if (face_.status_lbl) {
-      const char *key = problem_ ? "problem" : (assist_str == "listening") ? "listening" : (assist_str == "thinking") ? "thinking" : (assist_str == "speaking") ? "speaking" : "idle";
+      const char *key = problem_ ? "problem" : (assist_sv == "listening") ? "listening" : (assist_sv == "thinking") ? "thinking" : (assist_sv == "speaking") ? "speaking" : "idle";
       ui::set_text(face_.status_lbl, plugin_->text(key));
       ui::set_color(face_.status_lbl, theme::MUTED);
     }
