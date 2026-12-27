@@ -27,6 +27,6 @@
     "opt_card_tint": "Tint card background by status",
     "opt_card_tint_hint": "Colors the tile background green when listening and red on issues",
     "opt_temp": "Temperature Sensor (optional)",
-    "opt_temp_hint": "Select an indoor or outdoor temperature sensor",
+    "opt_temp_hint": "Select an indoor or outdoor temperature sensor"
   }
 }
