@@ -1,0 +1,30 @@
+﻿{
+  "_meta": { "name": "Deutsch" },
+  "screen": {
+    "idle": "Bereit",
+    "listening": "Hört zu...",
+    "thinking": "Denkt nach...",
+    "speaking": "Spricht...",
+    "problem": "Problem erkannt",
+    "petted": "Freut sich!",
+    "no_issues": "Alles in Ordnung",
+    "tap_hint": "Tippen für Details"
+  },
+  "app": {
+    "name": "HA-Buddy",
+    "summary": "Ein animiertes Gesicht für deinen Voice Assistant und den Systemstatus.",
+    "tile_name": "HA-Buddy Gesicht",
+    "tile_example": "Animiertes Assist- & Status-Gesicht",
+    "card_name": "HA-Buddy Status",
+    "saver_name": "HA-Buddy Standby",
+    "saver_example": "Animiertes Gesicht im Standby-Modus",
+    "opt_assist": "Assist-Status-Sensor",
+    "opt_assist_hint": "Wähle sensor.ha_buddy_assist_status",
+    "opt_problem": "Problem-Sensor (Binary)",
+    "opt_problem_hint": "Wähle binary_sensor.ha_buddy_problem",
+    "opt_reason": "Problem-Grund-Sensor",
+    "opt_reason_hint": "Wähle sensor.ha_buddy_problem_reason",
+    "opt_card_tint": "Kachelhintergrund nach Status färben",
+    "opt_card_tint_hint": "Färbt die Kachel beim Zuhören grün und bei Problemen rot"
+  }
+}

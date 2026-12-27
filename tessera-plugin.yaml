@@ -1,0 +1,41 @@
+﻿id: ha_buddy
+version: 1.0.0
+api: "0.26"
+icon: robot-happy
+maintainer: matt-bonn
+license: MIT
+stage: beta
+topics: [voice, home]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 14
+
+tiles:
+  - id: face
+    name: tile_name
+    icon: robot-happy
+    sizes: { min: 1x1, max: 3x3 }
+    memory: 900
+    example: tile_example
+    options:
+      - { id: assist, kind: entity, domains: [sensor], label: opt_assist, hint: opt_assist_hint }
+      - { id: problem, kind: entity, domains: [binary_sensor], label: opt_problem, hint: opt_problem_hint }
+      - { id: reason, kind: entity, domains: [sensor], label: opt_reason, hint: opt_reason_hint }
+      - { id: card_tint, kind: toggle, default: true, label: opt_card_tint, hint: opt_card_tint_hint }
+
+cards:
+  - { id: details, name: card_name }
+
+savers:
+  - id: standby_face
+    name: saver_name
+    icon: robot-happy
+    step: own
+    memory: 900
+    when: always
+    example: saver_example
+    options:
+      - { id: assist, kind: entity, domains: [sensor], label: opt_assist }
+      - { id: problem, kind: entity, domains: [binary_sensor], label: opt_problem }
+      - { id: reason, kind: entity, domains: [sensor], label: opt_reason }

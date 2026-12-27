@@ -1,0 +1,20 @@
+﻿tiles:
+  - tile: face
+    name: HA-Buddy
+    options: { assist: sensor.ha_buddy_assist_status, problem: binary_sensor.ha_buddy_problem, reason: sensor.ha_buddy_problem_reason }
+    sizes: [1x1, 2x2]
+  - tile: face
+    name: Listening
+    options: { assist: sensor.ha_buddy_assist_listening, problem: binary_sensor.ha_buddy_problem }
+    sizes: [2x2]
+  - tile: face
+    name: Alert
+    options: { assist: sensor.ha_buddy_assist_status, problem: binary_sensor.ha_buddy_problem_active, reason: sensor.ha_buddy_problem_reason }
+    sizes: [2x2]
+
+states:
+  sensor.ha_buddy_assist_status: { state: "idle" }
+  sensor.ha_buddy_assist_listening: { state: "listening" }
+  binary_sensor.ha_buddy_problem: { state: "off" }
+  binary_sensor.ha_buddy_problem_active: { state: "on" }
+  sensor.ha_buddy_problem_reason: { state: "Zigbee2MQTT Bridge offline" }

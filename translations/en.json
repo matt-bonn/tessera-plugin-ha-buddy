@@ -1,0 +1,30 @@
+﻿{
+  "_meta": { "name": "English" },
+  "screen": {
+    "idle": "Ready",
+    "listening": "Listening...",
+    "thinking": "Thinking...",
+    "speaking": "Speaking...",
+    "problem": "Issue detected",
+    "petted": "Happy!",
+    "no_issues": "All systems normal",
+    "tap_hint": "Tap for details"
+  },
+  "app": {
+    "name": "HA-Buddy",
+    "summary": "An expressive animated companion face for Voice Assist and system health status.",
+    "tile_name": "HA-Buddy Face",
+    "tile_example": "Animated Assist & Health Face",
+    "card_name": "HA-Buddy Status",
+    "saver_name": "HA-Buddy Standby",
+    "saver_example": "Animated companion face in standby",
+    "opt_assist": "Assist Status Sensor",
+    "opt_assist_hint": "Select sensor.ha_buddy_assist_status",
+    "opt_problem": "Problem Binary Sensor",
+    "opt_problem_hint": "Select binary_sensor.ha_buddy_problem",
+    "opt_reason": "Problem Reason Sensor",
+    "opt_reason_hint": "Select sensor.ha_buddy_problem_reason",
+    "opt_card_tint": "Tint card background by status",
+    "opt_card_tint_hint": "Colors the tile background green when listening and red on issues"
+  }
+}
