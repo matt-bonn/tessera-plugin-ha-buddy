@@ -3,6 +3,7 @@
 #include <cstring>
 #include <string>
 #include <string_view>
+#include <ctime>
 
 namespace esphome::ha_buddy {
 
@@ -228,38 +229,130 @@ class BuddyTile : public tessera::Tile {
 class BuddySaver : public tessera::Saver {
  public:
   explicit BuddySaver(const tessera::Plugin *plugin) : plugin_(plugin) {}
-  void show(const tessera::SaverContext &c) override { assist_ = roomy::text(std::string_view("idle")); face_.build(c.parent, c.width, c.height, true); }
+
+  void show(const tessera::SaverContext &c) override {
+    use_24h_ = c.use_24h;
+    assist_ = roomy::text(std::string_view("idle"));
+    temp_str_ = roomy::text(std::string_view(""));
+
+    const int pad = ui::px(10);
+    const int time_h = ui::line_height(Font::DISPLAY);
+    const int date_h = ui::line_height(Font::BODY);
+    const int header_h = time_h + date_h + ui::px(8);
+
+    // Digital Clock at the top
+    time_lbl_ = ui::label(c.parent, Font::DISPLAY, theme::INK);
+    lv_obj_set_width(time_lbl_, c.width);
+    lv_obj_set_style_text_align(time_lbl_, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_pos(time_lbl_, 0, pad);
+
+    // Date directly below the clock
+    date_lbl_ = ui::label(c.parent, Font::BODY, theme::MUTED);
+    lv_obj_set_width(date_lbl_, c.width);
+    lv_obj_set_style_text_align(date_lbl_, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_pos(date_lbl_, 0, pad + time_h + ui::px(2));
+
+    // Container for Face + Bottom Status/Temp below the clock
+    face_box_ = lv_obj_create(c.parent);
+    lv_obj_remove_style_all(face_box_);
+    const int box_y = pad + header_h;
+    const int box_h = std::max(ui::px(60), c.height - box_y - pad);
+    lv_obj_set_size(face_box_, c.width, box_h);
+    lv_obj_set_pos(face_box_, 0, box_y);
+
+    face_.build(face_box_, c.width, box_h, true);
+  }
+
   void on_state(JsonObjectConst data) override {
     JsonObjectConst entities = data["entities"];
     if (!entities.isNull()) {
       assist_ = roomy::text(std::string_view(entities["assist"]["state"] | "idle"));
       const char *p = entities["problem"]["state"] | "off";
       problem_ = !strcmp(p, "on") || !strcmp(p, "problem") || !strcmp(p, "true");
+
+      const char *t_val = entities["temp"]["state"] | "";
+      const char *t_unit = entities["temp"]["attributes"]["unit_of_measurement"] | "";
+      if (t_val[0] && strcmp(t_val, "unknown") != 0 && strcmp(t_val, "unavailable") != 0) {
+        std::string combined = std::string(t_val) + (t_unit[0] ? std::string(" ") + t_unit : " °C");
+        temp_str_ = roomy::text(combined);
+      } else {
+        temp_str_ = roomy::text(std::string_view(""));
+      }
     }
     repaint(last_epoch_);
   }
-  void on_tick(uint32_t epoch) override { last_epoch_ = epoch; blink_ = (epoch % 4 == 0); repaint(epoch); }
+
+  void on_tick(uint32_t epoch) override {
+    last_epoch_ = epoch;
+    blink_ = (epoch % 4 == 0);
+    repaint(epoch);
+  }
+
+  void on_theme() override {
+    ui::set_color(time_lbl_, theme::INK);
+    ui::set_color(date_lbl_, theme::MUTED);
+    repaint(last_epoch_);
+  }
+
  private:
-  void repaint(uint32_t epoch) {
-    const std::string_view assist_sv = roomy::plain(assist_);
-    face_.paint(assist_sv, problem_, blink_, false, epoch, ui::color(theme::CARD));
-    if (face_.status_lbl) {
-      const char *key = problem_ ? "problem" : (assist_sv == "listening") ? "listening" : (assist_sv == "thinking") ? "thinking" : (assist_sv == "speaking") ? "speaking" : "idle";
-      ui::set_text(face_.status_lbl, plugin_->text(key));
-      ui::set_color(face_.status_lbl, theme::MUTED);
+  void update_clock() {
+    time_t now = time(nullptr);
+    struct tm timeinfo {};
+    localtime_r(&now, &timeinfo);
+
+    char time_buf[16];
+    if (timeinfo.tm_year > 100) {
+      strftime(time_buf, sizeof(time_buf), use_24h_ ? "%H:%M" : "%I:%M %p", &timeinfo);
+      char date_buf[40];
+      strftime(date_buf, sizeof(date_buf), "%a, %d.%m.%Y", &timeinfo);
+      ui::set_text(time_lbl_, time_buf);
+      ui::set_text(date_lbl_, date_buf);
+    } else {
+      ui::set_text(time_lbl_, "--:--");
+      ui::set_text(date_lbl_, "");
     }
   }
+
+  void repaint(uint32_t epoch) {
+    update_clock();
+    const std::string_view assist_sv = roomy::plain(assist_);
+    face_.paint(assist_sv, problem_, blink_, false, epoch, ui::color(theme::CARD));
+
+    if (face_.status_lbl) {
+      const char *key = problem_ ? "problem"
+                        : (assist_sv == "listening") ? "listening"
+                        : (assist_sv == "thinking")  ? "thinking"
+                        : (assist_sv == "speaking")  ? "speaking"
+                                                      : "idle";
+      const std::string_view temp_sv = roomy::plain(temp_str_);
+      if (!temp_sv.empty()) {
+        std::string footer = std::string(temp_sv) + "  •  " + plugin_->text(key);
+        ui::set_text(face_.status_lbl, footer);
+      } else {
+        ui::set_text(face_.status_lbl, plugin_->text(key));
+      }
+      ui::set_color(face_.status_lbl, problem_ ? theme::ALERT : theme::MUTED);
+    }
+  }
+
   const tessera::Plugin *plugin_;
-  bool problem_ = false, blink_ = false;
+  bool use_24h_ = true;
+  bool problem_ = false;
+  bool blink_ = false;
   uint32_t last_epoch_ = 0;
+  lv_obj_t *time_lbl_{};
+  lv_obj_t *date_lbl_{};
+  lv_obj_t *face_box_{};
   tessera::Text assist_;
+  tessera::Text temp_str_;
   FaceParts face_;
 };
 
 void HaBuddy::setup() {
   add_tile("face", [this]() { return new BuddyTile(this); });
   add_card("details", [this]() { return new BuddyDetailsCard(this); }, false);
-  add_saver("standby_face", tessera::SaverStep::OWN, [this]() { return new BuddySaver(this); });
+  add_saver("standby_face", tessera::SaverStep::ENTITY, [this]() { return new BuddySaver(this); });
 }
 
 }  // namespace esphome::ha_buddy
+
