@@ -1,7 +1,9 @@
 ﻿id: ha_buddy
+name: name
+summary: summary
 version: 1.0.0
 api: "0.33"
-icon: robot-happy
+icon: robot
 maintainer: matt-bonn
 license: MIT
 stage: beta
