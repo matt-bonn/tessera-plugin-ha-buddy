@@ -231,17 +231,16 @@ class BuddySaver : public tessera::Saver {
   explicit BuddySaver(const tessera::Plugin *plugin) : plugin_(plugin) {}
 
   void show(const tessera::SaverContext &c) override {
-    use_24h_ = c.use_24h;
     assist_ = roomy::text(std::string_view("idle"));
     temp_str_ = roomy::text(std::string_view(""));
 
     const int pad = ui::px(10);
-    const int time_h = ui::line_height(Font::DISPLAY);
+    const int time_h = ui::line_height(Font::HEADLINE);
     const int date_h = ui::line_height(Font::BODY);
     const int header_h = time_h + date_h + ui::px(8);
 
     // Digital Clock at the top
-    time_lbl_ = ui::label(c.parent, Font::DISPLAY, theme::INK);
+    time_lbl_ = ui::label(c.parent, Font::HEADLINE, theme::INK);
     lv_obj_set_width(time_lbl_, c.width);
     lv_obj_set_style_text_align(time_lbl_, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_set_pos(time_lbl_, 0, pad);
@@ -288,23 +287,17 @@ class BuddySaver : public tessera::Saver {
     repaint(epoch);
   }
 
-  void on_theme() override {
-    ui::set_color(time_lbl_, theme::INK);
-    ui::set_color(date_lbl_, theme::MUTED);
-    repaint(last_epoch_);
-  }
-
  private:
   void update_clock() {
-    time_t now = time(nullptr);
+    std::time_t now = std::time(nullptr);
     struct tm timeinfo {};
     localtime_r(&now, &timeinfo);
 
     char time_buf[16];
     if (timeinfo.tm_year > 100) {
-      strftime(time_buf, sizeof(time_buf), use_24h_ ? "%H:%M" : "%I:%M %p", &timeinfo);
+      std::strftime(time_buf, sizeof(time_buf), "%H:%M", &timeinfo);
       char date_buf[40];
-      strftime(date_buf, sizeof(date_buf), "%a, %d.%m.%Y", &timeinfo);
+      std::strftime(date_buf, sizeof(date_buf), "%a, %d.%m.%Y", &timeinfo);
       ui::set_text(time_lbl_, time_buf);
       ui::set_text(date_lbl_, date_buf);
     } else {
@@ -331,12 +324,11 @@ class BuddySaver : public tessera::Saver {
       } else {
         ui::set_text(face_.status_lbl, plugin_->text(key));
       }
-      ui::set_color(face_.status_lbl, problem_ ? theme::ALERT : theme::MUTED);
+      ui::set_tone(face_.status_lbl, problem_ ? Tone::ALERT : Tone::NORMAL, theme::MUTED);
     }
   }
 
   const tessera::Plugin *plugin_;
-  bool use_24h_ = true;
   bool problem_ = false;
   bool blink_ = false;
   uint32_t last_epoch_ = 0;
@@ -351,8 +343,7 @@ class BuddySaver : public tessera::Saver {
 void HaBuddy::setup() {
   add_tile("face", [this]() { return new BuddyTile(this); });
   add_card("details", [this]() { return new BuddyDetailsCard(this); }, false);
-  add_saver("standby_face", tessera::SaverStep::ENTITY, [this]() { return new BuddySaver(this); });
+  add_saver("standby_face", tessera::SaverStep::OWN, [this]() { return new BuddySaver(this); });
 }
 
 }  // namespace esphome::ha_buddy
-
