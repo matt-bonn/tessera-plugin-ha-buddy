@@ -10,7 +10,7 @@
     "no_issues": "Alles in Ordnung",
     "tap_hint": "Tippen für Details"
   },
-  "app": {
+  "meta": {
     "name": "HA-Buddy",
     "summary": "Ein animiertes Gesicht für deinen Voice Assistant und den Systemstatus.",
     "tile_name": "HA-Buddy Gesicht",
